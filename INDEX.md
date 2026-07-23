@@ -1,0 +1,54 @@
+---
+title: vcare Docs Hub — Index
+owner: platform-team
+service: vcare-platform
+status: stable
+last_verified: 2026-07-23
+tags: [index, router, hub, platform]
+related: [service-catalog, landscape, glossary]
+---
+
+# vcare Documentation Hub — Index
+
+**Read this first.** The router for the whole system. Find where an answer lives, then open that
+one doc. For how retrieval should escalate (hub → sibling repo → GitHub MCP → clone), see
+[CLAUDE.md](./CLAUDE.md).
+
+## Product (source of intent)
+| Doc | Read it when you need to… |
+|---|---|
+| [product/prd.md](./product/prd.md) | read the original **Product Requirements Document** (MVP v1.0) — vision, users, entities, business rules (§8), permissions matrix (§9), flows, NFRs, Phase-2 AI. The "why" behind every spec. |
+
+## Understand the system
+| Doc | Read it when you need to… |
+|---|---|
+| [architecture/landscape.md](./architecture/landscape.md) | see both services, their stores, and the three cross-service integration cases (C4 + call table) |
+| [architecture/data-ownership.md](./architecture/data-ownership.md) | know which service owns which data (single-writer map) |
+| [glossary.md](./glossary.md) | agree on what a term means ("consultation", "slot", "service token", "suspension") |
+
+## Find a service
+| Doc | Read it when you need to… |
+|---|---|
+| [catalog/service-catalog.md](./catalog/service-catalog.md) | list every service, owner, repo, tier, status |
+| [catalog/identity-service.card.md](./catalog/identity-service.card.md) | accounts, auth, roles, sessions, JWT + service-token issuance (card synced from spoke) |
+| [catalog/care-service.card.md](./catalog/care-service.card.md) | the medical marketplace: doctors, schedules, consultations, records (card synced from spoke) |
+
+The two cards above are **synced from their spokes** by `scripts/sync-from-spoke.sh` — do not edit
+them here.
+
+## Look up a contract (source of truth, synced from spokes)
+| Contract | Service |
+|---|---|
+| [contracts/identity-service.openapi.yaml](./contracts/identity-service.openapi.yaml) | identity-service HTTP API (incl. `/internal/users`) |
+| [contracts/care-service.openapi.yaml](./contracts/care-service.openapi.yaml) | care-service HTTP API (incl. `/internal/doctors/:userId/summary`) |
+
+## Decisions
+| Doc | Read it when you need to… |
+|---|---|
+| [adr/0001-two-services-identity-and-care.md](./adr/0001-two-services-identity-and-care.md) | understand why the platform is split into Identity vs Care |
+| [adr/0002-hub-and-spoke-docs.md](./adr/0002-hub-and-spoke-docs.md) | understand where docs live and how the hub aggregates them |
+| [adr/0003-service-token-s2s-auth.md](./adr/0003-service-token-s2s-auth.md) | understand how Care authenticates to Identity's internal routes |
+
+## Freshness
+Every doc carries `last_verified`. Run `scripts/check-freshness.sh` to flag stale/unstamped docs.
+Wiring this (plus link + contract-drift checks) into CI is deferred — see [TODO.md](./TODO.md).
