@@ -22,9 +22,23 @@ understand the whole system from one place — without cloning every service.
 
 **Source-of-truth rule:** per-service docs live **in the service repo**, next to the code, so they
 stay truthful. This hub holds only the aggregated *subset* (service card + contracts + org-level
-architecture/ADRs/glossary), and it is populated by **CI sync** (`scripts/sync-from-spoke.sh`),
-never hand-copied. If a service card here disagrees with the spoke, the spoke wins and the sync is
-stale.
+architecture/ADRs/glossary). Synced artifacts (`catalog/*.card.md`, `contracts/*.yaml`) are populated by
+**CI sync** (`scripts/sync-from-spoke.sh`), never hand-copied — if a card here disagrees with the spoke,
+the spoke wins and the sync is stale. The org-level architecture docs are **hub-authored** (not synced).
+
+**Doc altitude — the placement rule (binding, [ADR 0004](./adr/0004-doc-altitude-split.md)):** docs live
+by **altitude**, not by who first wrote them.
+- **Platform altitude → here (`architecture/`, hub-authored):** anything that spans or compares services
+  or is needed to understand the whole system — `overview.md`, `landscape.md`, `data-ownership.md`,
+  `capacity.md` (platform scale tier + shared-infra sizing), `deployment.md` (AWS/ECS/ALB conventions,
+  VPC, network isolation, CI/CD, environments), `nfr-slo.md` (availability/latency/retention +
+  failure policies), and ADRs whose consequences cross services.
+- **Service altitude → the spoke (`<service>/docs/architecture/`):** how **one** service is built — its
+  own overview/data-model/api/security, its **service-specific** capacity (e.g. Identity's argon2
+  budget) and operations (its exact ALB/pooling setup), and service-local ADRs.
+- **Read:** platform/big-picture question → start at `INDEX.md` here. Service-internal → that spoke.
+  **Write:** describes the platform / needed to reason across services → hub; concerns one service's
+  internals → that spoke, with an **up-link** here. **Never duplicate** — the lower doc links up.
 
 ## How an agent should retrieve docs (escalation — cheapest first)
 
@@ -49,8 +63,8 @@ Do **not** clone repos to read them. Escalate only when the cheaper step didn't 
 | `INDEX.md` | top-level router across all services — READ FIRST |
 | `catalog/` | service catalog + one card per service (cards synced from spokes) |
 | `contracts/` | synced OpenAPI from each spoke |
-| `architecture/` | landscape (C4 + cross-service calls), platform data-ownership map |
-| `adr/` | org-level architecture decisions |
+| `architecture/` | platform-altitude architecture (hub-authored): `overview`, `landscape` (C4 + cross-service calls), `data-ownership`, `capacity`, `deployment`, `nfr-slo` — see the altitude rule above |
+| `adr/` | org-level architecture decisions (incl. [0004](./adr/0004-doc-altitude-split.md), the doc-altitude split) |
 | `glossary.md` | ubiquitous language — shared terms, defined once |
 | `scripts/` | `sync-from-spoke.sh` (aggregate a spoke) + `check-freshness.sh` (drift check, run manually) |
 | `TODO.md` | deferred: CI docs-lint, contract-drift automation, docs-MCP search |

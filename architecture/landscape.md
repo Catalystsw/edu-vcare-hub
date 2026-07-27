@@ -22,13 +22,15 @@ but with **deliberately different failure policies**.
         │ (web/app)│  HTTPS  │   identity-service   +   care-service          │
         │ patient/ │         └──────────────────────────────────────────────┘
         │ doctor/  │                 │                    │
-        │ admin    │                 │ email (verify/     │ video consultation
-        └──────────┘                 ▼ reset)             ▼ (assumed provider)
+        │ admin    │                 │ email (verify/     │ object storage
+        └──────────┘                 ▼ reset)             ▼ (files: S3)
                               ┌──────────────┐     ┌──────────────────┐
-                              │ Email provider│     │ Video provider   │
-                              │  (external)   │     │  (external)      │
+                              │ Email provider│     │ Object storage   │
+                              │  (external)   │     │  (S3, Care files)│
                               └──────────────┘     └──────────────────┘
 ```
+> **No video-provider integration.** Doctors paste their own meeting link per consultation; Care stores
+> and gates it (Care ADR 0009). The platform has no runtime dependency on a conferencing vendor.
 
 ## C4 — Level 2: Containers & communication
 ```
@@ -45,15 +47,17 @@ but with **deliberately different failure policies**.
   Client ─HTTPS─▶ care-service ────────────────────────────────────────────────┘
                     │        │                    │
                     ▼        ▼                    ▼
-            PostgreSQL (care)  Redis (cache:   Video provider
-                               hydration TTL,  (consultations)
-                               idempotency)
+            PostgreSQL (care)  Redis (cache:   Object storage (S3)
+             + read replica    hydration TTL,  verification docs +
+                               idempotency,    record attachments
+                               availability)   (presigned URLs)
 ```
 
 - **Auth model:** Identity issues a signed JWT (short-lived access + rotating refresh) carrying
-  `user_id` / `role` / `status`. Care validates it **locally** with the shared public key — **no
-  per-request network call** to Identity. Service-to-service calls use a short-lived scoped
-  **service token** (see [ADR 0003](../adr/0003-service-token-s2s-auth.md)).
+  `user_id` / `role` / `status`. Care validates it **locally** with Identity's **public key, distributed
+  via env config** (asymmetric signing; no JWKS endpoint) — **no per-request network call** to Identity.
+  Service-to-service calls use a short-lived scoped **service token** obtained from
+  `POST /internal/auth/token` (see [ADR 0003](../adr/0003-service-token-s2s-auth.md)).
 - **Internal routes** (`/internal/*`) are **network-isolated** and reject user tokens; they accept
   only a bearer service token. Never trust a caller-supplied `X-User-Id`.
 - **No shared database.** Care holds only `user_id` references to Identity — see
@@ -63,7 +67,7 @@ but with **deliberately different failure policies**.
 ```
 care-service ──sync HTTP (service token)──▶ identity-service   [the 3 integration cases]
 identity-service ──(no runtime dependency on Care)──▶ —
-identity-service ──exposes──▶ GET /internal/users?ids= , PATCH /internal/users/:id/status
+identity-service ──exposes──▶ POST /internal/auth/token (S2S token exchange) , GET /internal/users?ids= (max 100) , PATCH /internal/users/:id/status
 care-service     ──exposes──▶ GET /internal/doctors/:userId/summary
 ```
 - The dependency is **one-directional at runtime**: Care calls Identity. Identity does not call Care

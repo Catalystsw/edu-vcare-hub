@@ -22,9 +22,16 @@ one doc. For how retrieval should escalate (hub → sibling repo → GitHub MCP 
 ## Understand the system
 | Doc | Read it when you need to… |
 |---|---|
+| [architecture/overview.md](./architecture/overview.md) | get the platform architecture front door and route into the shards |
 | [architecture/landscape.md](./architecture/landscape.md) | see both services, their stores, and the three cross-service integration cases (C4 + call table) |
 | [architecture/data-ownership.md](./architecture/data-ownership.md) | know which service owns which data (single-writer map) |
+| [architecture/capacity.md](./architecture/capacity.md) | see the platform scale tier and how shared infra is sized across services |
+| [architecture/deployment.md](./architecture/deployment.md) | understand how the whole platform deploys (AWS/ECS/ALB, VPC, network isolation, CI/CD, environments) |
+| [architecture/nfr-slo.md](./architecture/nfr-slo.md) | look up platform availability/latency/retention targets + the failure policies |
 | [glossary.md](./glossary.md) | agree on what a term means ("consultation", "slot", "service token", "suspension") |
+
+> **Where a doc belongs (altitude rule):** platform-wide architecture lives **here**; how one service is
+> built lives in **that service's** `docs/`. See [adr/0004-doc-altitude-split.md](./adr/0004-doc-altitude-split.md).
 
 ## Find a service
 | Doc | Read it when you need to… |
@@ -48,6 +55,9 @@ them here.
 | [adr/0001-two-services-identity-and-care.md](./adr/0001-two-services-identity-and-care.md) | understand why the platform is split into Identity vs Care |
 | [adr/0002-hub-and-spoke-docs.md](./adr/0002-hub-and-spoke-docs.md) | understand where docs live and how the hub aggregates them |
 | [adr/0003-service-token-s2s-auth.md](./adr/0003-service-token-s2s-auth.md) | understand how Care authenticates to Identity's internal routes |
+| [adr/0004-doc-altitude-split.md](./adr/0004-doc-altitude-split.md) | know where a doc belongs — platform (hub) vs service (spoke) |
+| [adr/0005-platform-scale-tier-and-slos.md](./adr/0005-platform-scale-tier-and-slos.md) | look up the platform scale tier and SLO targets |
+| [adr/0006-platform-deployment-ecs-alb.md](./adr/0006-platform-deployment-ecs-alb.md) | understand the platform deployment convention (ECS + ALB, network isolation) |
 
 ## Freshness
 Every doc carries `last_verified`. Run `scripts/check-freshness.sh` to flag stale/unstamped docs.

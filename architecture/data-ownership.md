@@ -20,11 +20,12 @@ real two-service architecture and not a distributed monolith sharing a schema.
 | Sessions / token rotation | `refresh_tokens` | identity-service | (internal only; revoked on suspension) |
 | Password reset | `password_resets` | identity-service | (internal only) |
 | Email verification | `email_verifications` | identity-service | (internal only) |
+| Account-status audit | `user_status_events` | identity-service | (internal only; append-only trail of status transitions) |
 | Doctor profiles & vetting | `doctor_profiles`, `verification_documents` | care-service | care-service API |
 | Specialties | `specialties`, `doctor_specialties` | care-service | care-service API |
 | Availability | `working_hours`, `schedule_exceptions`, `consultation_types` | care-service | care-service API |
 | Consultations | `consultations` | care-service | care-service API |
-| Patients & clinical data | `patient_profiles`, `medical_records`, `record_attachments` | care-service | care-service API |
+| Patients & clinical data | `patient_profiles`, `medical_records`, `medical_record_amendments`, `record_attachments` | care-service | care-service API |
 | Help content | `help_articles` | care-service | care-service API |
 | Care audit trail | `audit_logs` | care-service | care-service API |
 
