@@ -1,4 +1,4 @@
-<!-- SYNCED FILE — do not edit here. Source: identity-service/docs/service-card.md. synced_at: 2026-07-28 -->
+<!-- SYNCED FILE — do not edit here. Source: identity-service/docs/service-card.md. synced_at: 2026-07-29 -->
 ---
 title: Identity & Access Service — Service Card
 owner: identity-team
