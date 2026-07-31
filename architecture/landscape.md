@@ -3,7 +3,7 @@ title: vcare Platform Landscape (System of Systems)
 owner: platform-team
 service: vcare-platform
 status: stable
-last_verified: 2026-07-23
+last_verified: 2026-07-31
 tags: [architecture, landscape, c4, dependencies, integration]
 related: [service-catalog, data-ownership]
 ---
@@ -92,6 +92,17 @@ to completion and pages a human. Same mechanism, opposite failure policy: **the 
 product/safety decision, not a transport detail.**
 
 ## Future nodes
-- **Phase-2 AI service** — a triage/assistant service (ICD-10 coding, red-flag escalation) that will
-  **authenticate against Identity** using the same JWT + service-token model. It is not built yet; it
-  appears here so the landscape reserves its seam (Identity is the auth anchor for anything new).
+- **Phase-2 AI service** — a triage/assistant service that will **authenticate against Identity**
+  using the same JWT + service-token model. It is **still not built**, and the landscape reserves its
+  seam (Identity is the auth anchor for anything new).
+
+  > **Amended 2026-07-31.** Two of the capabilities this node was reserved for have since shipped
+  > **inside care-service** instead: complaint parsing (Phase 2a, hub
+  > [ADR 0007](../adr/0007-phase-2a-ai-inside-care.md)) and **ICD-10 coding via embeddings + pgvector**
+  > (Phase 2b, hub [ADR 0008](../adr/0008-phase-2b-vector-store-inside-care.md)). Neither added a node
+  > or an edge to this landscape — both are Care-internal, kill-switched, and invisible to Identity —
+  > but the node above is now **two capabilities lighter than planned**, and ADR 0007's stated
+  > extraction trigger fired once without being acted on. The revised trigger is a capability needing
+  > Care's **own** data in the vector store (help RAG, pre-consult summary) or tool calling with real
+  > state changes (booking agent). Red-flag escalation also remains unbuilt: today it is a flag plus
+  > an audit entry, with no notification service to page anyone.

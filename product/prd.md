@@ -305,13 +305,28 @@ All internal endpoints require a service token and are unreachable from the publ
 > escalate to a human immediately" below is **intent, not yet implemented**: escalation today is a
 > flag plus an audit entry, with no notification service to page anyone.
 
+> **Amendment (2026-07-31, second) — Phase 2b also landed inside Care, and the stated extraction
+> trigger fired without being acted on.** **Diagnosis → ICD-10 (Embeddings)** in the table below
+> shipped as a sub-module of care-service's `ai` module (`GET /api/ai/icd10/search`), with **pgvector
+> in Care's own database** — recorded in care-service's
+> [ADR 0013](../../vcare-care-api/docs/adr/0013-vector-store-inside-care.md) and, platform-side, in
+> hub [ADR 0008](../adr/0008-phase-2b-vector-store-inside-care.md). The 2026-07-31 amendment above
+> said *"the first of them that needs a vector store or tool calling is the trigger to extract the
+> module"*. **ICD-10 is that capability; the trigger fired and extraction was deferred anyway.** The
+> honest reading is that the extraction bar has moved once, and the revised trigger is now a
+> capability needing Care's **own** data in the vector store (help RAG over `help_articles`,
+> pre-consult summary) or tool calling with real state changes. The shipped surface is **retrieval
+> only** — no LLM at request time, no RAG answering, no tool calling — and **advisory only**: it
+> writes to no medical record, and there is no foreign key between `medical_records` and the code
+> catalog. **Three** capabilities remain unbuilt.
+
 Delivered as a **third service** (AI & Retrieval): different dependencies (vector store, model providers), different cost profile (per-token), different scaling behavior. Its tools call Care's internal API using the same service-token flow from §4.5 — so Phase 2 **adds** a service rather than redesigning the boundary.
 
 | Capability | Business value | Why it needs AI |
 |---|---|---|
 | **Complaint parsing (LLM)** — **shipped 2026-07-31, inside care-service (Phase 2a)** | Free-text symptoms → structured symptoms, duration, urgency, suggested specialty. With thousands of doctors, correct routing *is* the product | People describe problems in prose, not dropdowns |
 | **Pre-consultation summary (LLM)** | Condenses a patient's history into a brief the doctor reads in 20 seconds before joining | Summarizing unstructured clinical notes |
-| **Diagnosis → ICD-10 (Embeddings)** | Doctor writes "heart attack" → retrieves `I21.9 Acute myocardial infarction`; correct coding is required for records, insurance, and reporting | ~70,000 codes: too many for a dropdown, no keyword overlap with natural phrasing, too many classes for a prompt — and retrieval constrains the model to real codes instead of invented ones |
+| **Diagnosis → ICD-10 (Embeddings)** — **shipped 2026-07-31, inside care-service (Phase 2b)** | Doctor writes "heart attack" → retrieves `I21.9 Acute myocardial infarction`; correct coding is required for records, insurance, and reporting | ~70,000 codes: too many for a dropdown, no keyword overlap with natural phrasing, too many classes for a prompt — and retrieval constrains the model to real codes instead of invented ones |
 | **Help assistant (RAG)** | Answers "what do I need before my consultation?", "what is the cancellation policy?" from published help articles, with citations, and escalates to an admin when nothing relevant is found | Grounded, verifiable answers from a specific corpus |
 | **Booking agent (Tool calling)** | "I need a skin doctor who speaks Arabic, this week, evenings, under 500" → agent calls `searchDoctors`, `getAvailableSlots`, `bookConsultation`, `rescheduleConsultation`, `requestInfo`, `escalateUrgent` | Unstructured input, multi-step reasoning, branching outcomes, real state changes — not reducible to a form or a query |
 

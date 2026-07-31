@@ -59,6 +59,7 @@ them here.
 | [adr/0005-platform-scale-tier-and-slos.md](./adr/0005-platform-scale-tier-and-slos.md) | look up the platform scale tier and SLO targets |
 | [adr/0006-platform-deployment-ecs-alb.md](./adr/0006-platform-deployment-ecs-alb.md) | understand the platform deployment convention (ECS + ALB, network isolation) |
 | [adr/0007-phase-2a-ai-inside-care.md](./adr/0007-phase-2a-ai-inside-care.md) | understand why Phase-2a AI (complaint parsing) shipped **inside care-service** instead of the PRD's third service, and what still points at extracting it |
+| [adr/0008-phase-2b-vector-store-inside-care.md](./adr/0008-phase-2b-vector-store-inside-care.md) | understand why the Phase-2b **vector store** (ICD-10 embeddings, pgvector) also shipped inside care-service — and why ADR 0007's stated extraction trigger fired without being acted on |
 
 ## Freshness
 Every doc carries `last_verified`. Run `scripts/check-freshness.sh` to flag stale/unstamped docs.

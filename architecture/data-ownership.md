@@ -3,7 +3,7 @@ title: vcare Platform Data-Ownership Map
 owner: platform-team
 service: vcare-platform
 status: stable
-last_verified: 2026-07-23
+last_verified: 2026-07-31
 tags: [architecture, data-ownership, boundaries]
 related: [landscape, glossary]
 ---
@@ -28,6 +28,8 @@ real two-service architecture and not a distributed monolith sharing a schema.
 | Patients & clinical data | `patient_profiles`, `medical_records`, `medical_record_amendments`, `record_attachments` | care-service | care-service API |
 | Help content | `help_articles` | care-service | care-service API |
 | Care audit trail | `audit_logs` | care-service | care-service API |
+| AI spend & outcomes (Phase 2a) | `ai_inferences` | care-service | care-service API (own history only) |
+| ICD-10 reference catalog (Phase 2b) | `icd10_codes` | care-service | care-service API (read-only search) |
 
 Identity owns **who a user is** (account, role, status, credentials). Care owns **the medical
 marketplace** and holds only `user_id` **references** to Identity — never a copy of the user's name,
