@@ -3,7 +3,7 @@ title: Virtual Care Platform — PRD (MVP v1.0)
 owner: platform-team
 service: vcare-platform
 status: stable
-last_verified: 2026-07-23
+last_verified: 2026-07-31
 tags: [prd, product, requirements, source-of-intent]
 related: [landscape, data-ownership, service-catalog, glossary]
 diataxis: explanation
@@ -291,11 +291,25 @@ All internal endpoints require a service token and are unreachable from the publ
 
 ## 12. Phase 2 — AI capabilities
 
+> **Amendment (2026-07-31) — Phase 2a landed inside Care, not as a third service.** The paragraph
+> below is the original product intent and is **unchanged as intent**; it no longer describes what was
+> built for the first capability. **LLM complaint parsing** shipped as a module **inside care-service**
+> (`POST /api/ai/complaint-parses`, `GET /api/ai/inferences`) — a deliberate deviation taken for a
+> learning build, recorded in care-service's
+> [ADR 0010](../../vcare-care-api/docs/adr/0010-llm-integration-inside-care.md) and, platform-side, in
+> hub [ADR 0007](../adr/0007-phase-2a-ai-inside-care.md). The other **four** capabilities in the table
+> below are **not built** and the third-service reasoning still stands for them; the first of them that
+> needs a vector store or tool calling is the trigger to extract the module. The shipped surface is
+> **advisory only** (a routing hint — Care produces no AI clinical artifact at all in Phase 2a), and
+> its red-flag detection is **not clinically validated and English-only**, so "red-flag symptoms
+> escalate to a human immediately" below is **intent, not yet implemented**: escalation today is a
+> flag plus an audit entry, with no notification service to page anyone.
+
 Delivered as a **third service** (AI & Retrieval): different dependencies (vector store, model providers), different cost profile (per-token), different scaling behavior. Its tools call Care's internal API using the same service-token flow from §4.5 — so Phase 2 **adds** a service rather than redesigning the boundary.
 
 | Capability | Business value | Why it needs AI |
 |---|---|---|
-| **Complaint parsing (LLM)** | Free-text symptoms → structured symptoms, duration, urgency, suggested specialty. With thousands of doctors, correct routing *is* the product | People describe problems in prose, not dropdowns |
+| **Complaint parsing (LLM)** — **shipped 2026-07-31, inside care-service (Phase 2a)** | Free-text symptoms → structured symptoms, duration, urgency, suggested specialty. With thousands of doctors, correct routing *is* the product | People describe problems in prose, not dropdowns |
 | **Pre-consultation summary (LLM)** | Condenses a patient's history into a brief the doctor reads in 20 seconds before joining | Summarizing unstructured clinical notes |
 | **Diagnosis → ICD-10 (Embeddings)** | Doctor writes "heart attack" → retrieves `I21.9 Acute myocardial infarction`; correct coding is required for records, insurance, and reporting | ~70,000 codes: too many for a dropdown, no keyword overlap with natural phrasing, too many classes for a prompt — and retrieval constrains the model to real codes instead of invented ones |
 | **Help assistant (RAG)** | Answers "what do I need before my consultation?", "what is the cancellation policy?" from published help articles, with citations, and escalates to an admin when nothing relevant is found | Grounded, verifiable answers from a specific corpus |

@@ -3,7 +3,7 @@ title: vcare Docs Hub — Index
 owner: platform-team
 service: vcare-platform
 status: stable
-last_verified: 2026-07-23
+last_verified: 2026-07-31
 tags: [index, router, hub, platform]
 related: [service-catalog, landscape, glossary]
 ---
@@ -17,7 +17,7 @@ one doc. For how retrieval should escalate (hub → sibling repo → GitHub MCP 
 ## Product (source of intent)
 | Doc | Read it when you need to… |
 |---|---|
-| [product/prd.md](./product/prd.md) | read the original **Product Requirements Document** (MVP v1.0) — vision, users, entities, business rules (§8), permissions matrix (§9), flows, NFRs, Phase-2 AI. The "why" behind every spec. |
+| [product/prd.md](./product/prd.md) | read the original **Product Requirements Document** (MVP v1.0) — vision, users, entities, business rules (§8), permissions matrix (§9), flows, NFRs, Phase-2 AI. The "why" behind every spec. **§12 carries a 2026-07-31 amendment**: Phase-2a complaint parsing shipped inside care-service, not as the third service ([ADR 0007](./adr/0007-phase-2a-ai-inside-care.md)). |
 
 ## Understand the system
 | Doc | Read it when you need to… |
@@ -58,6 +58,7 @@ them here.
 | [adr/0004-doc-altitude-split.md](./adr/0004-doc-altitude-split.md) | know where a doc belongs — platform (hub) vs service (spoke) |
 | [adr/0005-platform-scale-tier-and-slos.md](./adr/0005-platform-scale-tier-and-slos.md) | look up the platform scale tier and SLO targets |
 | [adr/0006-platform-deployment-ecs-alb.md](./adr/0006-platform-deployment-ecs-alb.md) | understand the platform deployment convention (ECS + ALB, network isolation) |
+| [adr/0007-phase-2a-ai-inside-care.md](./adr/0007-phase-2a-ai-inside-care.md) | understand why Phase-2a AI (complaint parsing) shipped **inside care-service** instead of the PRD's third service, and what still points at extracting it |
 
 ## Freshness
 Every doc carries `last_verified`. Run `scripts/check-freshness.sh` to flag stale/unstamped docs.
