@@ -314,11 +314,23 @@ All internal endpoints require a service token and are unreachable from the publ
 > said *"the first of them that needs a vector store or tool calling is the trigger to extract the
 > module"*. **ICD-10 is that capability; the trigger fired and extraction was deferred anyway.** The
 > honest reading is that the extraction bar has moved once, and the revised trigger is now a
-> capability needing Care's **own** data in the vector store (help RAG over `help_articles`,
-> pre-consult summary) or tool calling with real state changes. The shipped surface is **retrieval
-> only** — no LLM at request time, no RAG answering, no tool calling — and **advisory only**: it
-> writes to no medical record, and there is no foreign key between `medical_records` and the code
-> catalog. **Three** capabilities remain unbuilt.
+> capability needing Care's **own** data in the vector store (pre-consult summary) or tool calling
+> with real state changes. It is **advisory only**: it writes to no medical record, and there is no
+> foreign key between `medical_records` and the code catalog.
+
+> **Amendment (2026-07-31, third) — a RAG layer now sits on top of ICD-10, and the help assistant is
+> deliberately left unbuilt.** `POST /api/ai/icd10/ask` retrieves candidate codes and then has the
+> LLM read the whole shortlist, so it can pick a lower-ranked candidate that actually matches, say
+> why, ask for a missing detail, or decline. This makes **ICD-10 the platform's RAG demonstration**:
+> retrieval alone measured recall@1 of 4/15, and the generation step is what closes that gap. The
+> answer is **grounded** — the recommended code and every citation are verified server-side against
+> the retrieved candidates, so a code the model invented is rejected rather than shown.
+>
+> **Help assistant (RAG) is intentionally NOT built and is reserved as a student exercise.** The
+> retrieval pattern it needs is now fully demonstrated by ICD-10; what it adds is a different corpus
+> (`help_articles`, Care's own data) rather than a different technique — which also makes it the
+> capability that would trigger the extraction described above. **Two** capabilities remain unbuilt
+> as platform work: pre-consult summary and the booking agent.
 
 Delivered as a **third service** (AI & Retrieval): different dependencies (vector store, model providers), different cost profile (per-token), different scaling behavior. Its tools call Care's internal API using the same service-token flow from §4.5 — so Phase 2 **adds** a service rather than redesigning the boundary.
 
@@ -326,8 +338,8 @@ Delivered as a **third service** (AI & Retrieval): different dependencies (vecto
 |---|---|---|
 | **Complaint parsing (LLM)** — **shipped 2026-07-31, inside care-service (Phase 2a)** | Free-text symptoms → structured symptoms, duration, urgency, suggested specialty. With thousands of doctors, correct routing *is* the product | People describe problems in prose, not dropdowns |
 | **Pre-consultation summary (LLM)** | Condenses a patient's history into a brief the doctor reads in 20 seconds before joining | Summarizing unstructured clinical notes |
-| **Diagnosis → ICD-10 (Embeddings)** — **shipped 2026-07-31, inside care-service (Phase 2b)** | Doctor writes "heart attack" → retrieves `I21.9 Acute myocardial infarction`; correct coding is required for records, insurance, and reporting | ~70,000 codes: too many for a dropdown, no keyword overlap with natural phrasing, too many classes for a prompt — and retrieval constrains the model to real codes instead of invented ones |
-| **Help assistant (RAG)** | Answers "what do I need before my consultation?", "what is the cancellation policy?" from published help articles, with citations, and escalates to an admin when nothing relevant is found | Grounded, verifiable answers from a specific corpus |
+| **Diagnosis → ICD-10 (Embeddings + RAG)** — **shipped 2026-07-31, inside care-service (Phase 2b retrieval, Phase 2c RAG)** | Doctor writes "heart attack" → retrieves `I21.9 Acute myocardial infarction`; correct coding is required for records, insurance, and reporting | ~70,000 codes: too many for a dropdown, no keyword overlap with natural phrasing, too many classes for a prompt — and retrieval constrains the model to real codes instead of invented ones |
+| **Help assistant (RAG)** — **not built; reserved as a student exercise** (the retrieval pattern is demonstrated by ICD-10 above) | Answers "what do I need before my consultation?", "what is the cancellation policy?" from published help articles, with citations, and escalates to an admin when nothing relevant is found | Grounded, verifiable answers from a specific corpus |
 | **Booking agent (Tool calling)** | "I need a skin doctor who speaks Arabic, this week, evenings, under 500" → agent calls `searchDoctors`, `getAvailableSlots`, `bookConsultation`, `rescheduleConsultation`, `requestInfo`, `escalateUrgent` | Unstructured input, multi-step reasoning, branching outcomes, real state changes — not reducible to a form or a query |
 
 **Scope boundary:** AI handles discovery, scheduling, retrieval, summarization, and coding assistance. It never diagnoses, never prescribes, and never decides treatment. Red-flag symptoms escalate to a human immediately. Every AI-produced clinical artifact is a **draft the doctor confirms.**
