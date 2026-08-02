@@ -3,7 +3,7 @@ title: Virtual Care Platform — PRD (MVP v1.0)
 owner: platform-team
 service: vcare-platform
 status: stable
-last_verified: 2026-07-31
+last_verified: 2026-08-02
 tags: [prd, product, requirements, source-of-intent]
 related: [landscape, data-ownership, service-catalog, glossary]
 diataxis: explanation
@@ -332,6 +332,23 @@ All internal endpoints require a service token and are unreachable from the publ
 > capability that would trigger the extraction described above. **Two** capabilities remain unbuilt
 > as platform work: pre-consult summary and the booking agent.
 
+> **Amendment (2026-08-02, fourth) — the booking agent also landed inside Care, and the second arm of
+> the extraction trigger fired too.** **Booking agent (Tool calling)** in the table below shipped as a
+> sub-module of care-service's `ai` module (`POST /api/ai/booking-agent/messages` and
+> `POST /api/ai/booking-agent/bookings`) — recorded in care-service's
+> [ADR 0015](../../vcare-care-api/docs/adr/0015-booking-agent-tool-calling.md) and, platform-side, in
+> hub [ADR 0009](../adr/0009-phase-2d-booking-agent-inside-care.md). **Both** arms of the trigger
+> ("a vector store **or** tool calling with real state changes") have now fired without extraction.
+>
+> What shipped is narrower and safer than the table's sketch. There is **no `bookConsultation` tool**:
+> the agent's three tools (`search_doctors`, `find_available_slots`, `propose_booking`) are all
+> **read-only**, the model produces a server-authored **offer**, and a consultation is created only
+> when the patient confirms it through a separate endpoint with **no LLM in its path**, via the same
+> booking service the manual API uses. `rescheduleConsultation`, `requestInfo` and `escalateUrgent`
+> are **not built** and are reserved as student exercises — each is the same bounded loop with a
+> different tool list. **One** capability now remains unbuilt as platform work: pre-consult summary
+> (help RAG remains reserved as an exercise).
+
 Delivered as a **third service** (AI & Retrieval): different dependencies (vector store, model providers), different cost profile (per-token), different scaling behavior. Its tools call Care's internal API using the same service-token flow from §4.5 — so Phase 2 **adds** a service rather than redesigning the boundary.
 
 | Capability | Business value | Why it needs AI |
@@ -340,7 +357,7 @@ Delivered as a **third service** (AI & Retrieval): different dependencies (vecto
 | **Pre-consultation summary (LLM)** | Condenses a patient's history into a brief the doctor reads in 20 seconds before joining | Summarizing unstructured clinical notes |
 | **Diagnosis → ICD-10 (Embeddings + RAG)** — **shipped 2026-07-31, inside care-service (Phase 2b retrieval, Phase 2c RAG)** | Doctor writes "heart attack" → retrieves `I21.9 Acute myocardial infarction`; correct coding is required for records, insurance, and reporting | ~70,000 codes: too many for a dropdown, no keyword overlap with natural phrasing, too many classes for a prompt — and retrieval constrains the model to real codes instead of invented ones |
 | **Help assistant (RAG)** — **not built; reserved as a student exercise** (the retrieval pattern is demonstrated by ICD-10 above) | Answers "what do I need before my consultation?", "what is the cancellation policy?" from published help articles, with citations, and escalates to an admin when nothing relevant is found | Grounded, verifiable answers from a specific corpus |
-| **Booking agent (Tool calling)** | "I need a skin doctor who speaks Arabic, this week, evenings, under 500" → agent calls `searchDoctors`, `getAvailableSlots`, `bookConsultation`, `rescheduleConsultation`, `requestInfo`, `escalateUrgent` | Unstructured input, multi-step reasoning, branching outcomes, real state changes — not reducible to a form or a query |
+| **Booking agent (Tool calling)** — **shipped 2026-08-02, inside care-service (Phase 2d)**; base flow only, with **read-only tools and a human confirmation** — no `bookConsultation`/`rescheduleConsultation` tool | "I need a skin doctor who speaks Arabic, this week, evenings, under 500" → agent calls `searchDoctors`, `getAvailableSlots`, `bookConsultation`, `rescheduleConsultation`, `requestInfo`, `escalateUrgent` | Unstructured input, multi-step reasoning, branching outcomes, real state changes — not reducible to a form or a query |
 
 **Scope boundary:** AI handles discovery, scheduling, retrieval, summarization, and coding assistance. It never diagnoses, never prescribes, and never decides treatment. Red-flag symptoms escalate to a human immediately. Every AI-produced clinical artifact is a **draft the doctor confirms.**
 

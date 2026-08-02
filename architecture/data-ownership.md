@@ -3,7 +3,7 @@ title: vcare Platform Data-Ownership Map
 owner: platform-team
 service: vcare-platform
 status: stable
-last_verified: 2026-07-31
+last_verified: 2026-08-02
 tags: [architecture, data-ownership, boundaries]
 related: [landscape, glossary]
 ---
@@ -30,6 +30,12 @@ real two-service architecture and not a distributed monolith sharing a schema.
 | Care audit trail | `audit_logs` | care-service | care-service API |
 | AI spend & outcomes (Phase 2a) | `ai_inferences` | care-service | care-service API (own history only) |
 | ICD-10 reference catalog (Phase 2b) | `icd10_codes` | care-service | care-service API (read-only search) |
+
+**Phase 2d (the booking agent) added no owned data.** It has no table and no migration: conversations
+and booking offers live only in Care's Redis (30 min / 10 min TTLs) and its durable record is two
+append-only actions in Care's existing `audit_logs`. A consultation booked through the agent is an
+ordinary `consultations` row — same table, same writer, same rules (hub
+[ADR 0009](../adr/0009-phase-2d-booking-agent-inside-care.md)).
 
 Identity owns **who a user is** (account, role, status, credentials). Care owns **the medical
 marketplace** and holds only `user_id` **references** to Identity — never a copy of the user's name,

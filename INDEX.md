@@ -3,7 +3,7 @@ title: vcare Docs Hub — Index
 owner: platform-team
 service: vcare-platform
 status: stable
-last_verified: 2026-07-31
+last_verified: 2026-08-02
 tags: [index, router, hub, platform]
 related: [service-catalog, landscape, glossary]
 ---
@@ -17,7 +17,7 @@ one doc. For how retrieval should escalate (hub → sibling repo → GitHub MCP 
 ## Product (source of intent)
 | Doc | Read it when you need to… |
 |---|---|
-| [product/prd.md](./product/prd.md) | read the original **Product Requirements Document** (MVP v1.0) — vision, users, entities, business rules (§8), permissions matrix (§9), flows, NFRs, Phase-2 AI. The "why" behind every spec. **§12 carries a 2026-07-31 amendment**: Phase-2a complaint parsing shipped inside care-service, not as the third service ([ADR 0007](./adr/0007-phase-2a-ai-inside-care.md)). |
+| [product/prd.md](./product/prd.md) | read the original **Product Requirements Document** (MVP v1.0) — vision, users, entities, business rules (§8), permissions matrix (§9), flows, NFRs, Phase-2 AI. The "why" behind every spec. **§12 carries four amendments**: Phase-2a complaint parsing ([ADR 0007](./adr/0007-phase-2a-ai-inside-care.md)), Phase-2b/2c ICD-10 + RAG ([ADR 0008](./adr/0008-phase-2b-vector-store-inside-care.md)) and Phase-2d the booking agent ([ADR 0009](./adr/0009-phase-2d-booking-agent-inside-care.md)) all shipped **inside care-service**, not as the third service. |
 
 ## Understand the system
 | Doc | Read it when you need to… |
@@ -60,6 +60,7 @@ them here.
 | [adr/0006-platform-deployment-ecs-alb.md](./adr/0006-platform-deployment-ecs-alb.md) | understand the platform deployment convention (ECS + ALB, network isolation) |
 | [adr/0007-phase-2a-ai-inside-care.md](./adr/0007-phase-2a-ai-inside-care.md) | understand why Phase-2a AI (complaint parsing) shipped **inside care-service** instead of the PRD's third service, and what still points at extracting it |
 | [adr/0008-phase-2b-vector-store-inside-care.md](./adr/0008-phase-2b-vector-store-inside-care.md) | understand why the Phase-2b **vector store** (ICD-10 embeddings, pgvector) also shipped inside care-service — and why ADR 0007's stated extraction trigger fired without being acted on |
+| [adr/0009-phase-2d-booking-agent-inside-care.md](./adr/0009-phase-2d-booking-agent-inside-care.md) | understand why the Phase-2d **booking agent** (tool calling, a real state change) also shipped inside care-service — the second arm of the extraction trigger firing, and what the platform gets instead: the model proposes, a human confirms, Care's existing booking service executes |
 
 ## Freshness
 Every doc carries `last_verified`. Run `scripts/check-freshness.sh` to flag stale/unstamped docs.
