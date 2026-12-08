@@ -3,7 +3,7 @@ title: vcare Platform Landscape (System of Systems)
 owner: platform-team
 service: vcare-platform
 status: stable
-last_verified: 2026-07-31
+last_verified: 2026-08-02
 tags: [architecture, landscape, c4, dependencies, integration]
 related: [service-catalog, data-ownership]
 ---
@@ -106,3 +106,15 @@ product/safety decision, not a transport detail.**
   > Care's **own** data in the vector store (help RAG, pre-consult summary) or tool calling with real
   > state changes (booking agent). Red-flag escalation also remains unbuilt: today it is a flag plus
   > an audit entry, with no notification service to page anyone.
+
+  > **Amended 2026-08-02.** A **third** capability has shipped inside care-service: the **Phase-2d
+  > booking agent** (OpenAI tool calling — hub
+  > [ADR 0009](../adr/0009-phase-2d-booking-agent-inside-care.md)). This is the *tool calling with
+  > real state changes* arm of the trigger above, so **both** stated arms have now fired without
+  > extraction. It still adds **no node, no edge and no `/internal` surface** to this landscape, and
+  > **no owned data**: its state is Redis-only and its record is two `audit_logs` actions. The reason
+  > it does not move the boundary is that **the model never writes** — its tools are read-only, it
+  > produces an offer, a human confirms it, and Care's existing booking service executes it, so the
+  > platform's most contended invariant (a doctor is never double-booked) still has exactly one
+  > implementation. The remaining trigger is a capability needing Care's **own** data in a retrieval
+  > or generation loop, or this module growing into a fleet of agents.
